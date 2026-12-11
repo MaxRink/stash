@@ -237,7 +237,29 @@ func NewEncoder(ffmpegPath string) *FFMpeg {
 
 // Returns an exec.Cmd that can be used to run ffmpeg using args.
 func (f *FFMpeg) Command(ctx context.Context, args []string) *exec.Cmd {
-	return stashExec.CommandContext(ctx, string(f.ffmpeg), args...)
+	return stashExec.CommandContext(ctx, string(f.ffmpeg), f.compatArgs(args)...)
+}
+
+// compatArgs rewrites flags introduced in newer FFmpeg releases when running
+// against an older detected binary (e.g. -fps_mode -> -vsync on FFmpeg < 5.1).
+func (f *FFMpeg) compatArgs(args []string) []string {
+	if f.version.major == 0 || f.version.Gteq(Version{major: 5, minor: 1}) {
+		return args
+	}
+	var out []string
+	for i, arg := range args {
+		if arg == "-fps_mode" {
+			if out == nil {
+				out = make([]string, len(args))
+				copy(out, args)
+			}
+			out[i] = "-vsync"
+		}
+	}
+	if out != nil {
+		return out
+	}
+	return args
 }
 
 func (f *FFMpeg) Path() string {

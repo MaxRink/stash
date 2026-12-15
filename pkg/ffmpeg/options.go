@@ -32,6 +32,17 @@ func (a Args) Overwrite() Args {
 	return append(a, "-y")
 }
 
+// Threads limits decoder and encoder worker threads and returns the result.
+// It is deliberately an input-level option for bounded screenshot generation.
+func (a Args) Threads(n int) Args {
+	return append(a, "-threads", fmt.Sprint(n))
+}
+
+// FilterThreads limits filter worker threads and returns the result.
+func (a Args) FilterThreads(n int) Args {
+	return append(a, "-filter_threads", fmt.Sprint(n), "-filter_complex_threads", fmt.Sprint(n))
+}
+
 // Seek adds a seek (-ss) to the given seconds and returns the result.
 func (a Args) Seek(seconds float64) Args {
 	return append(a, "-ss", fmt.Sprint(seconds))
@@ -170,14 +181,13 @@ func (m VSyncMethod) Args() []string {
 		return nil
 	}
 
-	return []string{"-vsync", string(m)}
+	return []string{"-fps_mode", string(m)}
 }
 
-// Video sync methods for ffmpeg. See -vsync entry under https://ffmpeg.org/ffmpeg.html#Advanced-options
+// Video sync methods for ffmpeg. FFmpeg 9 removed -vsync; -fps_mode (FFmpeg >= 5.1) takes the same methods by name. See -fps_mode under https://ffmpeg.org/ffmpeg.html#Advanced-options
 var (
-	VSyncMethodPassthrough VSyncMethod = "0"
-	VSyncMethodCFR         VSyncMethod = "1"
-	VSyncMethodVFR         VSyncMethod = "2"
-	VSyncMethodDrop        VSyncMethod = "drop"
-	VSyncMethodAuto        VSyncMethod = "-1"
+	VSyncMethodPassthrough VSyncMethod = "passthrough"
+	VSyncMethodCFR         VSyncMethod = "cfr"
+	VSyncMethodVFR         VSyncMethod = "vfr"
+	VSyncMethodAuto        VSyncMethod = "auto"
 )

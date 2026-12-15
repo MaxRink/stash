@@ -190,7 +190,7 @@ func (g Generator) previewVideoChunk(lockCtx *fsutil.LockContext, fn string, opt
 	)
 
 	if useVsync2 {
-		videoArgs = append(videoArgs, "-vsync", "2")
+		videoArgs = append(videoArgs, ffmpeg.VSyncMethodVFR.Args()...)
 	}
 
 	trimOptions := transcoder.TranscodeOptions{

@@ -7,3 +7,7 @@ overrides:
   "brace-expansion@1.1.12": "~1.1.13"
   "@xmldom/xmldom@0.8.12": "~0.8.15"
   "lodash@4.17.21": "^4.18.1"
+  # videojs-vr pins video.js 7 as a hard dependency; share the app's v8 copy
+  "@blaineam/videojs-vr>video.js": "$video.js"
+  # videojs-contrib-dash pins video.js 7 as a hard dependency; share the app's v8 copy
+  "videojs-contrib-dash>video.js": "$video.js"
